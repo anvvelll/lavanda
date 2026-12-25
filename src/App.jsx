@@ -99,6 +99,18 @@ function maskPhone(input, prev) {
   return r;
 }
 
+function useTheme() {
+  const [theme, setTheme] = useState(() => {
+    if (typeof window === "undefined") return "dark";
+    return localStorage.getItem("lavanda-theme") || "dark";
+  });
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("lavanda-theme", theme);
+  }, [theme]);
+  return [theme, setTheme];
+}
+
 const Logo = (p) => (
   <svg viewBox="0 0 156 21" fill="currentColor" role="img" aria-label="LAVANDA" {...p}>
     <path d="M1.38184 0H6.21547V17.0653H15.0086L15.539 20.98H1.38184V0Z" />
@@ -120,6 +132,7 @@ const Snowflake = (p) => (
     <circle cx="24" cy="24" r="2.6" />
   </svg>
 );
+const Star = (p) => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...p}><path d="M12 2l2.6 6.6L21 10l-5 4.4L17.5 21 12 17.6 6.5 21 8 14.4 3 10l6.4-1.4L12 2z" /></svg>;
 const Bow = () => (
   <svg viewBox="0 0 48 30" className="bow" aria-hidden="true">
     <path fill="currentColor" d="M23 9C17 2 5-1 4 7s10 9 19 5Zm2 0c6-7 18-10 19-2s-10 9-19 5Zm-3 4L13 29l6-2 6-13Zm4 0 9 16-6-2-6-13Z" />
@@ -144,16 +157,16 @@ const bezier = ([p0, p1, p2, p3], t) => {
 function Garland({ className }) {
   return (
     <svg viewBox="0 0 1440 150" fill="none" preserveAspectRatio="xMidYMin slice" aria-hidden="true" className={className}>
-      {SEGMENTS.map((s, i) => <path key={i} d={`M${s[0][0]} ${s[0][1]} C ${s[1][0]} ${s[1][1]}, ${s[2][0]} ${s[2][1]}, ${s[3][0]} ${s[3][1]}`} stroke="rgba(255,255,255,0.16)" strokeWidth="1.3" />)}
+      {SEGMENTS.map((s, i) => <path key={i} d={`M${s[0][0]} ${s[0][1]} C ${s[1][0]} ${s[1][1]}, ${s[2][0]} ${s[2][1]}, ${s[3][0]} ${s[3][1]}`} stroke="rgba(255,255,255,0.2)" strokeWidth="1.6" />)}
       {SEGMENTS.flatMap((s, si) => BULBS.map((t, bi) => {
         const [x, y] = bezier(s, t);
         const n = si * BULBS.length + bi;
-        const color = n % 6 === 4 ? "#e0564f" : n % 2 === 0 ? "#d3c5fb" : "#ffe4bd";
+        const color = n % 6 === 4 ? "#e0564f" : n % 3 === 0 ? "#ffe4bd" : n % 2 === 0 ? "#d3c5fb" : "#ffd166";
         return (
           <g key={`${si}-${bi}`} transform={`translate(${x} ${y})`}>
-            <g style={{ animation: `twinkle 4.2s ease-in-out ${((n * 0.43) % 4).toFixed(2)}s infinite`, filter: `drop-shadow(0 0 5px ${color})` }}>
-              <path d="M0 -7V-1" stroke="rgba(255,255,255,0.35)" strokeWidth="1" />
-              <circle cx="0" cy="3" r="4.2" fill={color} />
+            <g style={{ animation: `twinkle 3.8s ease-in-out ${((n * 0.43) % 4).toFixed(2)}s infinite`, filter: `drop-shadow(0 0 9px ${color})` }}>
+              <path d="M0 -8V-1" stroke="rgba(255,255,255,0.4)" strokeWidth="1.2" />
+              <circle cx="0" cy="4" r="5.4" fill={color} />
             </g>
           </g>
         );
@@ -170,8 +183,8 @@ function Snowfall() {
     if (!canvas || !ctx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let w = 0, h = 0, raf = 0, last = performance.now(), flakes = [];
     const seed = () => {
-      const count = Math.max(24, Math.min(64, Math.round(w / 21)));
-      flakes = Array.from({ length: count }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 0.6 + Math.random() * 1.9, vy: 9 + Math.random() * 24, vx: -5 + Math.random() * 10, phase: Math.random() * Math.PI * 2, alpha: 0.18 + Math.random() * 0.55 }));
+      const count = Math.max(36, Math.min(90, Math.round(w / 16)));
+      flakes = Array.from({ length: count }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 0.6 + Math.random() * 1.8, vy: 10 + Math.random() * 28, vx: -6 + Math.random() * 12, phase: Math.random() * Math.PI * 2, alpha: 0.2 + Math.random() * 0.6 }));
     };
     const resize = () => {
       const r = canvas.getBoundingClientRect();
@@ -186,10 +199,10 @@ function Snowfall() {
       const dt = Math.min(50, now - last) / 1000; last = now;
       ctx.clearRect(0, 0, w, h);
       for (const f of flakes) {
-        f.phase += dt * 0.65; f.y += f.vy * dt; f.x += (f.vx + Math.sin(f.phase) * 9) * dt;
+        f.phase += dt * 0.65; f.y += f.vy * dt; f.x += (f.vx + Math.sin(f.phase) * 10) * dt;
         if (f.y - f.r > h) { f.y = -f.r * 2; f.x = Math.random() * w; }
         if (f.x < -6) f.x = w + 6; else if (f.x > w + 6) f.x = -6;
-        ctx.beginPath(); ctx.fillStyle = `rgba(255,255,255,${f.alpha})`; ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.fillStyle = `rgba(255,250,235,${f.alpha})`; ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
       }
       raf = requestAnimationFrame(draw);
     };
@@ -288,7 +301,22 @@ function FrostWindow({ className = "" }) {
   return (
     <figure className={`frost-window ${className}`}>
       <div ref={stageRef} onPointerMove={onMove} onPointerDown={onDown} onPointerLeave={() => { lastMove.current = 0; }} className="frost-stage">
-        <img src={heroBouquet} alt="Зимний букет: кремовые розы, гортензия, лаванда и эвкалипт в тёмной стеклянной вазе" width={860} height={1147} draggable={false} className="frost-img" />
+        <img
+          src={imgSnow}
+          alt="Белоснежный зимний букет с нобилисом и шишками"
+          width={860}
+          height={1147}
+          draggable={false}
+          className="frost-img frost-img--light"
+        />
+        <img
+          src={heroBouquet}
+          alt="Зимний букет: кремовые розы, гортензия, лаванда и эвкалипт в тёмной стеклянной вазе"
+          width={860}
+          height={1147}
+          draggable={false}
+          className="frost-img frost-img--dark"
+        />
         <div aria-hidden="true" className="frost-shade" />
         <div ref={frostRef} aria-hidden="true" className="frost" />
         <div aria-hidden="true" className="frost__edge" />
@@ -323,11 +351,13 @@ const NAV = [{ href: "#vitrina", label: "Витрина" }, { href: "#otzyvy", l
 
 function Header() {
   const [scrolled, setScrolled] = useState(false);
+  const [theme, setTheme] = useTheme();
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 28);
     on(); window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
+  const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
   return (
     <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
       <div className="shell header-row">
@@ -341,6 +371,15 @@ function Header() {
         </nav>
         <div className="header-actions">
           <a href={PHONE_HREF} className="header-phone">{PHONE}</a>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="theme-btn"
+            aria-label={theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему"}
+            title={theme === "dark" ? "Светлая тема" : "Тёмная тема"}
+          >
+            {theme === "dark" ? "☀" : "☾"}
+          </button>
           <a href={toSite("/", "header")} target="_blank" rel="noopener noreferrer" className="btn btn-light btn-sm">
             <span className="hide-sm">На основной сайт</span><span className="show-sm">На сайт</span>
             <ArrowUp className="ico-sm" />
@@ -381,8 +420,12 @@ function Hero() {
         <div className="hero-bg-base" />
         <div className="hero-bg-glow1" />
         <div className="hero-bg-glow2" />
+        <div className="hero-bg-glow3" />
         <div className="hero-bg-bottom" />
         <Snowflake className="hero-bg-flake" />
+        <Star className="hero-bg-star1" />
+        <Star className="hero-bg-star2" />
+        <Star className="hero-bg-star3" />
         <div className="noise hero-bg-noise" />
       </div>
       <Garland className="hero-garland" />
@@ -483,8 +526,8 @@ function Vitrina() {
 
         <div className="garland">
           <svg viewBox="0 0 1200 60" preserveAspectRatio="none" className="garland-line" aria-hidden="true">
-            <path d="M0 3Q200 45 400 3Q600 45 800 3Q1000 45 1200 3" fill="none" stroke="#3f5a4b" strokeWidth="2" />
-            <path d="M0 7Q200 33 400 5Q600 31 800 6Q1000 34 1200 4" fill="none" stroke="#3f5a4b" strokeWidth="1" opacity="0.45" />
+            <path d="M0 3Q200 45 400 3Q600 45 800 3Q1000 45 1200 3" fill="none" stroke="#3f5a4b" strokeWidth="2.4" />
+            <path d="M0 7Q200 33 400 5Q600 31 800 6Q1000 34 1200 4" fill="none" stroke="#3f5a4b" strokeWidth="1.2" opacity="0.45" />
           </svg>
           <div role="tabpanel" className="products">
             {active.items.map((pid, i) => {
