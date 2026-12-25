@@ -641,7 +641,7 @@ function LetterForm() {
               <input value={name} onChange={(e) => setName(e.target.value)} maxLength={24} placeholder="Например, Аня" className={inputCls} />
             </label>
 
-            <div>
+            <div className="field-wrap">
               <div className="field-row">
                 <label htmlFor="wish" className="eyebrow letter-legend">Слова для открытки</label>
                 <button type="button" onClick={() => { setWish(WISHES[wishIdx % WISHES.length]); setWishIdx((v) => v + 1); setSent(false); }} className="hand field-suggest">✦ подсказать слова</button>
@@ -650,7 +650,7 @@ function LetterForm() {
               <p className="field-count">{wish.length} / 120</p>
             </div>
 
-            <div>
+            <div className="field-wrap">
               <div className="field-row field-row-end">
                 <label htmlFor="budget" className="eyebrow letter-legend">Бюджет</label>
                 <span className="letter-budget">до {money(budget)}</span>
@@ -701,17 +701,20 @@ function LetterForm() {
           <div id="letter-preview" className="letter-preview">
             {sent ? (
               <div className="done">
-                <div className="envelope">
-                  <div className="envelope-back" />
-                  <div className="letter-in envelope-paper">
-                    <p className="hand envelope-greeting">{greeting}</p>
-                    <p className="hand envelope-wish">{wish || "с Новым 2027 годом!"}</p>
+                <div className="card-preview">
+                  <p className="hand card-preview-hint">письмо запечатано</p>
+                  <div className="card">
+                    <div className="card-frame" />
+                    <div className="card-stamp"><div className="card-stamp-inner"><span className="card-stamp-circle" /><span className="card-stamp-letter">L</span><span className="card-stamp-year">2027</span></div></div>
+                    <div className="card-postmark"><span>Омск<br />{date ? date.split("-").reverse().slice(0, 2).join(".") : "31.12"}<br />{date ? date.slice(0, 4) : "2026"}</span></div>
+                    <div className="card-body">
+                      <p className="hand card-greeting">{greeting}</p>
+                      <p className="hand card-wish">{wish || "с Новым 2027 годом!"}</p>
+                      <p className="hand card-sign">— {sender.trim() || "ваше имя"}</p>
+                    </div>
                   </div>
-                  <div className="envelope-front" />
-                  <div className="flap envelope-flap" />
-                  <div className="seal envelope-seal"><span className="envelope-seal-letter">L</span></div>
                 </div>
-                <div className="fade-up done-body" style={{ animationDelay: "1.8s" }}>
+                <div className="done-body">
                   <p className="done-title">Письмо <em>запечатано</em></p>
                   <p className="done-text">Остался один шаг: отправьте его флористу по почте или продиктуйте по телефону — мы подтвердим заказ.</p>
                   <div className="done-actions">
