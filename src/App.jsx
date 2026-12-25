@@ -422,7 +422,10 @@ function Ribbons() {
         {[0, 1].map((copy) => (
           <div key={copy} className="ribbon-row" aria-hidden={copy === 1}>
             {[...items, ...items, ...items].map((item, i) => (
-              <span key={i} className="ribbon-item"><span className="ribbon-item-text">{item}</span><span className="ribbon-star">✦</span></span>
+              <span key={i} className="ribbon-item">
+                <span className="ribbon-item-text">{item}</span>
+                <span className="ribbon-star">✦</span>
+              </span>
             ))}
           </div>
         ))}
